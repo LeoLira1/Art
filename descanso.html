@@ -371,6 +371,7 @@ function pontuar(q, alvo) {
   const qt = q.split(" ");
   if (qt.length > 1 && qt.every(t => ws.some(w => w.startsWith(t)))) return 700;
   if (alvo.includes(q)) return 600;
+  if (/^[0-9 ]+$/.test(q)) return 0; // código: ou é ele ou não é, nada de "parecido"
   if (q.length >= 3 && qt.length === 1) { // erro de digitação no começo de uma palavra
     const tol = q.length >= 6 ? 2 : 1; let best = 9;
     for (const w of ws) if (w.length >= q.length - tol) best = Math.min(best, lev(q, w.slice(0, q.length)));
@@ -503,10 +504,10 @@ function atualizarBusca(digitando) {
   if (!normTxt(q)) definirSelecao(null);
   else if (normTxt(q).length < 2) definirSelecao(null);
   else {
-    // prévia ao vivo: só a "faixa" de melhor pontuação (exato > prefixo > ... > apelido)
-    const best = c.length ? c[0][0] : 0, corte = best >= 600 ? 600 : best - 120;
+    // prévia ao vivo: só acende o que casa de verdade (exato, prefixo, contém).
+    // Erro de digitação e apelido só aparecem na lista; acendem se forem escolhidos.
     const nos = new Set();
-    for (const [p, e] of c) if (p >= corte) for (const n of e.nos) nos.add(n);
+    for (const [p, e] of c) if (p >= 600) for (const n of e.nos) nos.add(n);
     definirSelecao([...nos]);
   }
   desenharSug();
